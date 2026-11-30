@@ -332,7 +332,7 @@ function internetdb() {
     curl -s "https://internetdb.shodan.io/$IP" | jless
 }
 
-# Retrive data in clean Markdown
+# Retrieve data in clean Markdown
 function clean_url() {
     local url="$1"
 
