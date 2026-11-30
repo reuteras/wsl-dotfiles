@@ -1,0 +1,3 @@
+[codespell]
+# witha.name is a domain in zshrc
+ignore-words-list = witha
