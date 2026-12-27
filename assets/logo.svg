@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>wsl-dotfiles</title>
+  <rect width="512" height="512" fill="#8c3b1f"/>
+  <path d="M128 72 H300 L400 172 V440 H128 Z" fill="#ffffff"/>
+  <path d="M300 72 V172 H400 Z" fill="#f5b195"/>
+  <path d="M188 244 L240 296 L188 348" fill="none" stroke="#8c3b1f" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M268 356 H340" fill="none" stroke="#8c3b1f" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
