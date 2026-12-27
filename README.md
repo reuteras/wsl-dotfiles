@@ -1,5 +1,7 @@
 # wsl-dotfiles
 
+<img src="assets/logo.png" alt="wsl-dotfiles icon" width="96">
+
 Dotfiles for my wsl usage.
 
 ## Install
