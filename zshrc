@@ -182,7 +182,7 @@ if [[ -e /etc/nginx/sites-enabled/reuteras.com ]]; then
         uri_path="$1"
         if [[ -z $uri_path ]]; then
             echo "Need a path as argument."
-            exit
+            return 1
         fi
 
         for domain in $(grep -h server_name /etc/nginx/sites-enabled/* | sed -e "s/server_name//" | tr -d '_;' | sed -e "s/ /\n/g" | sort | uniq | grep "\."); do
@@ -253,7 +253,7 @@ function docker-update(){
 # Update git directories
 function update-git-dirs(){
     for dir in */.git; do
-        cd "$(dirname "$dir")" || exit
+        cd "$(dirname "$dir")" || return 1
         pwd
         git pull
         cd ..
@@ -263,7 +263,7 @@ function update-git-dirs(){
 # Check if there are local modifications in git directories
 function status-git-dirs(){
     for dir in */.git; do
-        cd "$(dirname "$dir")" || exit
+        cd "$(dirname "$dir")" || return 1
         CHANGES=$(git status | grep -E "(Changes not staged for commit|Untracked files|Your branch is ahead|Changes to be committed)")
         if [[ ! -z "$CHANGES" ]]; then
             pwd
@@ -276,7 +276,7 @@ function status-git-dirs(){
 # Run gc in git directories
 function gc-git-dirs(){
     for dir in */.git; do
-        cd "$(dirname "$dir")" || exit
+        cd "$(dirname "$dir")" || return 1
         git gc --aggressive --prune=now
         cd ..
     done
@@ -411,14 +411,14 @@ function qv() {
 # Check status for GitHub actions
 function gh-check-action-status() {
     CURRENT_PWD=$(pwd)
-    cd ~/Documents/workspace/ || exit
+    cd ~/Documents/workspace/ || return 1
     for repo in $(ls -d */.github/workflows/linter* | cut -f1 -d/); do
         echo "$repo"
-        cd "$repo" || exit
+        cd "$repo" || return 1
         PAGER="" gh run list --limit 3
-        cd .. || exit
+        cd .. || return 1
     done
-    cd "$CURRENT_PWD" || exit
+    cd "$CURRENT_PWD" || return 1
 }
 
 # source oh-my-zsh and starship
