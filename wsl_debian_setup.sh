@@ -10,7 +10,7 @@ cd || exit
 [[ -d Documents ]] || mkdir Documents
 [[ -d Documents/workspace ]] || mkdir Documents/workspace
 WINHOME=${HOME//\/home/\/mnt\/c\/Users}
-[[ -f Documents/workspace/wsl-dotfiles ]] || ln -s "$WINHOME"/Documents/workspace/wsl-dotfiles ~/Documents/workspace/wsl-dotfiles
+[[ -e Documents/workspace/wsl-dotfiles ]] || ln -s "$WINHOME"/Documents/workspace/wsl-dotfiles ~/Documents/workspace/wsl-dotfiles
 
 if [[ "$(uname)" == "Darwin" ]]; then
     BREW_BIN="/opt/homebrew/bin"
@@ -122,6 +122,11 @@ rm -f .zshrc
 ln -s ~/Documents/workspace/wsl-dotfiles/zshrc .zshrc
 [[ -e "$BREW_BIN/zsh" ]] || brew install zsh
 which fzf >/dev/null || brew install fzf
+
+# pbcopy and pbpaste, used by tmux and zsh
+mkdir -p ~/.local/bin
+ln -sf ~/Documents/workspace/wsl-dotfiles/bin/pbcopy ~/.local/bin/pbcopy
+ln -sf ~/Documents/workspace/wsl-dotfiles/bin/pbpaste ~/.local/bin/pbpaste
 
 # starship
 cd ~/.config || exit

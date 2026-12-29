@@ -1,0 +1,10 @@
+#!/bin/bash
+#
+# pbpaste for Linux and WSL.
+
+if command -v powershell.exe >/dev/null 2>&1; then
+    # shellcheck disable=SC2016
+    powershell.exe -NoProfile -Command '[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false; [Console]::Out.Write((Get-Clipboard -Raw))' | tr -d '\r'
+else
+    xsel --clipboard --output
+fi
