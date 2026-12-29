@@ -28,3 +28,22 @@ wsl --unregister Debian
 wsl --install debian
 wsl --set-default debian
 ```
+
+## Sync with dotfiles
+
+`zshrc`, `fzf.zsh`, `starship.toml`, `tmux.conf`, `tmux/` and `nvim/` are
+shared with the `dotfiles` repo (checked out next to this one). To bring
+over changes made there:
+
+```bash
+git -C ../dotfiles pull
+./check-dotfiles-sync.sh -n   # see what would change
+./check-dotfiles-sync.sh      # apply, asking per file
+```
+
+The script does a three-way merge against the `dotfiles` commit stored in
+`.dotfiles-sync-base`, so changes made only here are kept. When the same
+lines changed on both sides, it reports a conflict and leaves the file
+alone. Commit `.dotfiles-sync-base` together with the synced files.
+`-l` shows where this repo differs from `dotfiles`. Use it to find changes
+worth sending back.

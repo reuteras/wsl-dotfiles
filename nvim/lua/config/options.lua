@@ -28,3 +28,5 @@ opt.undofile = true -- Enable persistent undo history
 vim.opt.wrap = true
 vim.opt.linebreak = true -- break at word boundaries, not mid-word
 vim.opt.breakindent = true -- wrapped lines keep the same indent level
+
+vim.g.lazyvim_lua_lsp = "emmylua_ls"

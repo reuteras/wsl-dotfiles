@@ -229,12 +229,26 @@ alias noname="curl -s -L 'https://witha.name/data/last.json' | jq '.targets | .[
 alias openui-open="(type xdg-open > /dev/null && xdg-open http://127.0.0.1:3000) || open http://127.0.0.1:3000"
 alias ai-math='llm chat -m deepscaler'
 alias ai-thinker='llm chat -m openthinker'
-alias podcast2md="uvx --with git+https://github.com/reuteras/podcast2md podcast2md"
-alias fj-queue='uv run https://github.com/vtmocanu/fj-queue/raw/refs/tags/v0.2.0/fj_queue.py --host git.tail9e5e41.ts.net --token "$(op read "op://Private/Forgejo - git/Saved on git.tail9e5e41.ts.net/admin_api")"'
+alias podcast2md="uvx --from git+https://github.com/reuteras/podcast2md@e7cfd9aa66a5d14bba8cfb0b9bd1896acba90cff podcast2md"
+alias fj-queue="uvx --from git+https://github.com/reuteras/fj-queue@6c08bcbc1c31ad8e629253eb425e63d325c06d06 fj-queue"
 
 #
 # Functions
 #
+
+function cpr() {
+  local url br base
+  url=$(git remote get-url origin); br=$(git branch --show-current); base=$(git main)
+  case "$url" in
+    *github.com*)
+      git push && gh pr create --fill --base "$base" "$@" ;;
+    *)  # Forgejo: AGit, no API token needed, no remote branch created
+      git push origin "HEAD:refs/for/$base" \
+        -o topic="$br" \
+        -o title="$(git log -1 --format=%s)" \
+        -o description="{base64}$(git log -1 --format=%b | base64 -w0)" "$@" ;;
+  esac
+}
 
 # Clean docker images
 function docker-clean-images(){
@@ -260,6 +274,15 @@ function update-git-dirs(){
     done
 }
 
+# Show git dir branch name
+function branch-git-dirs(){
+    local dir repo branch
+    for dir in */.git; do
+        repo="$(dirname "$dir")"
+        branch="$(git -C "$repo" branch --show-current)"
+        printf '%-30s %s\n' "$repo" "${branch:-(detached)}"
+    done
+}
 # Check if there are local modifications in git directories
 function status-git-dirs(){
     for dir in */.git; do
@@ -284,8 +307,8 @@ function gc-git-dirs(){
 
 # Function to start tmux sessions
 function tmx () {
-    tmux has-session -t "default" > /dev/null 2>&1 || tmux new-session -d -s "default" > /dev/null 2>&1
-    tmux source-file "$HOME/.tmux/$1.conf"
+    # start-server: source-file needs a running server; the conf creates the session
+    tmux start-server \; source-file "$HOME/.tmux/$1.conf"
 }
 
 # Show a Matrix like screen
