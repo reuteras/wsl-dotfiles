@@ -77,7 +77,17 @@ if [[ -n "$(src_git status --porcelain -- "${SYNC_PATHS[@]}")" ]]; then
     echo "Note: dotfiles has uncommitted changes in shared files. Only committed content is used."
 fi
 
-echo "Merging dotfiles changes $(src_git rev-parse --short "$BASE_SHA")..$(src_git rev-parse --short "$HEAD_SHA")"
+behind=$(src_git rev-list --count 'HEAD..@{upstream}' 2>/dev/null || echo 0)
+if [[ "$behind" -gt 0 ]]; then
+    echo "Note: dotfiles is $behind commit(s) behind its upstream. Run: git -C $SOURCE_DIR pull"
+fi
+
+if [[ "$BASE_SHA" == "$HEAD_SHA" ]]; then
+    echo "Up to date: dotfiles is still at $(src_git log -1 --format='%h %s' "$HEAD_SHA")"
+    [[ $SHOW_LOCAL -eq 1 ]] || exit 0
+else
+    echo "Merging dotfiles changes $(src_git rev-parse --short "$BASE_SHA")..$(src_git rev-parse --short "$HEAD_SHA")"
+fi
 
 TMP=$(mktemp -d) || die "mktemp failed"
 trap 'rm -rf "$TMP"' EXIT
@@ -227,10 +237,11 @@ if [[ ${#local_only[@]} -gt 0 ]]; then
             show_diff "$TMP/theirs" "$SCRIPT_DIR/$rel" "dotfiles/$rel" "here/$rel"
         done
     else
-        echo "${#local_only[@]} file(s) differ from dotfiles because of changes made here (run with -l to see them):"
-        printf '  %s\n' "${local_only[@]}"
+        echo "Left as is, with changes made only here (-l to see them): ${local_only[*]}"
     fi
 fi
+
+[[ "$BASE_SHA" == "$HEAD_SHA" ]] && exit 0
 
 echo
 if [[ $DRY_RUN -eq 1 ]]; then
