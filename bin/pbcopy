@@ -1,0 +1,10 @@
+#!/bin/bash
+#
+# pbcopy for Linux and WSL. A script and not an alias, so that tmux can run it.
+
+if command -v clip.exe >/dev/null 2>&1; then
+    # clip.exe needs UTF-16 to handle non-ASCII characters
+    iconv -f UTF-8 -t UTF-16LE | clip.exe
+else
+    xsel --clipboard --input
+fi

@@ -167,9 +167,10 @@ if [[ "$(uname)" == "Darwin" ]]; then
     fi
     alias obsidian="/Applications/Obsidian.app/Contents/MacOS/Obsidian"
 else
-    # Simulate OSX's pbcopy and pbpaste on other platforms
-    alias pbcopy='xsel --clipboard --input'
-    alias pbpaste='xsel --clipboard --output'
+    # Simulate OSX's pbcopy and pbpaste on other platforms, unless there are
+    # scripts for it in PATH (installed by wsl-dotfiles)
+    whence -p pbcopy > /dev/null || alias pbcopy='xsel --clipboard --input'
+    whence -p pbpaste > /dev/null || alias pbpaste='xsel --clipboard --output'
     if [ -f ~/.homebrew_git_token ]; then
         # shellcheck source=/dev/null
         source ~/.homebrew_git_token
@@ -209,7 +210,7 @@ alias urlencode='python3 -c "import sys, urllib.parse as up; print(up.quote_plus
 # shellcheck disable=SC1004
 alias urldecode='python3 -c "import sys, urllib.parse as up; print(up.unquote_plus(sys.argv[1]))"'
 alias rawpaste="pbpaste | pbcopy"
-alias sshkill='ps -ef | grep "ssh " | grep -Ev "(grep|caffeinate)" | awk "{print $2}" | xargs kill'
+alias sshkill='pkill -x ssh'
 alias wstockholm='clear && curl wttr.in/Stockholm\?F'
 alias wtaby='clear && curl wttr.in/Taby\?F'
 alias gip="curl https://ipinfo.io/ip && echo && curl https://ipinfo.io/region && curl https://ipinfo.io/country && curl https://ipinfo.io/org"
@@ -411,7 +412,7 @@ function qv() {
 function gh-check-action-status() {
     CURRENT_PWD=$(pwd)
     cd ~/Documents/workspace/ || exit
-    for repo in $(ls -d */.github/workflows/linter* | cut -f1 -d/); do                                                                                                               13:15
+    for repo in $(ls -d */.github/workflows/linter* | cut -f1 -d/); do
         echo "$repo"
         cd "$repo" || exit
         PAGER="" gh run list --limit 3

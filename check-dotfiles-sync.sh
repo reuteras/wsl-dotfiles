@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Compare the files in this repo against their counterparts in the sibling
+# Compare the shared files in this repo against their counterparts in the sibling
 # ../dotfiles repo and offer to copy over any that differ.
 #
 # Usage: ./check-dotfiles-sync.sh [-y|--yes] [-n|--dry-run]
@@ -33,21 +33,13 @@ for arg in "$@"; do
     esac
 done
 
-# Top-level files that only exist in this repo and have no dotfiles counterpart.
-SKIP_TOP_LEVEL=(LICENSE README.md wsl_debian_setup.sh check-dotfiles-sync.sh .bashrc .pre-commit-config.yaml)
-
-is_skipped() {
-    local rel="$1"
-    [[ "$rel" == */* ]] && return 1
-    for skip in "${SKIP_TOP_LEVEL[@]}"; do
-        [[ "$rel" == "$skip" ]] && return 0
-    done
-    return 1
-}
+# Files and directories shared with the dotfiles repo. Everything else is
+# specific to this repo and is never touched.
+SYNC_PATHS=(fzf.zsh nvim starship.toml tmux tmux.conf zshrc)
 
 # Echo the matching path in the source repo for a given relative path, trying
 # the exact name first and then toggling a leading dot on top-level files
-# (e.g. .bashrc <-> bashrc).
+# (e.g. zshrc <-> .zshrc).
 find_source_path() {
     local rel="$1"
     local candidate="$SOURCE_DIR/$rel"
@@ -85,8 +77,6 @@ skipped=0
 while IFS= read -r -d '' file; do
     rel="${file#"$SCRIPT_DIR"/}"
 
-    is_skipped "$rel" && continue
-
     src=$(find_source_path "$rel") || {
         skipped=$((skipped + 1))
         continue
@@ -115,10 +105,7 @@ while IFS= read -r -d '' file; do
         echo "Updated $rel"
         updated=$((updated + 1))
     fi
-done < <(find "$SCRIPT_DIR" -type f \
-    -not -path "$SCRIPT_DIR/.git/*" \
-    -not -path "$SCRIPT_DIR/.github/*" \
-    -print0)
+done < <(find "${SYNC_PATHS[@]/#/$SCRIPT_DIR/}" -type f -print0)
 
 echo
 echo "Checked $checked file(s), updated $updated, skipped $skipped with no dotfiles counterpart."
