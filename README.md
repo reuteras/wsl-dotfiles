@@ -47,3 +47,6 @@ lines changed on both sides, it reports a conflict and leaves the file
 alone. Commit `.dotfiles-sync-base` together with the synced files.
 `-l` shows where this repo differs from `dotfiles`. Use it to find changes
 worth sending back.
+
+The script has tests, which CI runs for every pull request. Run them on Linux
+with `bats tests/`.
